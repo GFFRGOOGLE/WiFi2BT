@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WiFi2BT — Bluetooth-наушники для ПК через телефон</title>
+<meta name="description" content="WiFi2BT передаёт звук компьютера по Wi-Fi на телефон, а телефон отдаёт его в Bluetooth-наушники. Стерео сохраняется, задержка около 0,15 с по Wi-Fi.">
+<style>
+  :root{
+    --bg:#0a0e1a;
+    --bg-soft:#101728;
+    --card:#141c2e;
+    --line:#24304a;
+    --text:#e9eef9;
+    --muted:#93a0b8;
+    --accent:#3c79f0;
+    --accent-soft:#1e3a7a;
+    --good:#37d67a;
+    --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 600px at 78% -10%, #16305f 0%, transparent 62%),
+      radial-gradient(900px 500px at 5% 8%, #0f2340 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+    font-size:17px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:0 22px}
+  section{padding:64px 0}
+  h1,h2,h3{line-height:1.15;margin:0;letter-spacing:-.02em}
+  h1{font-size:clamp(2.2rem,5vw,3.6rem);font-weight:800}
+  h2{font-size:clamp(1.5rem,2.6vw,2.05rem);font-weight:700;margin-bottom:22px}
+  h3{font-size:1.06rem;font-weight:650}
+  p{margin:0 0 14px}
+  a{color:#8fb4ff}
+  .muted{color:var(--muted)}
+
+  header.top{display:flex;align-items:center;gap:12px;padding:20px 0;border-bottom:1px solid var(--line)}
+  .logo{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(135deg,#3c79f0,#2054c8);box-shadow:0 6px 18px rgba(60,121,240,.35)}
+  .logo svg{width:22px;height:22px;fill:#fff}
+  .brand{font-weight:750;letter-spacing:.01em}
+  .top nav{margin-left:auto;display:flex;gap:20px;font-size:.92rem}
+  .top nav a{color:var(--muted);text-decoration:none}
+  .top nav a:hover{color:var(--text)}
+
+  .hero{padding:72px 0 36px;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;
+    color:#9fb6e6;background:rgba(60,121,240,.12);border:1px solid rgba(60,121,240,.35);
+    padding:6px 12px;border-radius:999px;margin-bottom:22px}
+  .lead{font-size:1.12rem;color:#c3cee4;max-width:52ch;margin-top:20px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:10px;
+    font-weight:650;font-size:.98rem;text-decoration:none;border:1px solid transparent;transition:transform .15s ease,background .15s ease}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:var(--accent);color:#fff;box-shadow:0 10px 26px rgba(60,121,240,.28)}
+  .btn-primary:hover{background:#4d87f7}
+  .btn-ghost{background:rgba(255,255,255,.04);color:var(--text);border-color:var(--line)}
+  .btn-ghost:hover{background:rgba(255,255,255,.08)}
+  .btn small{font-weight:500;color:rgba(255,255,255,.7);font-size:.8rem}
+  .btn-ghost small{color:var(--muted)}
+
+  /* signal path */
+  .path{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 22px 20px;position:relative;overflow:hidden}
+  .path h3{font-size:.82rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:600;margin-bottom:20px}
+  .path svg{width:100%;height:auto;display:block}
+  .dot{animation:flow 2.6s linear infinite}
+  .dot:nth-child(2){animation-delay:.65s}
+  .dot:nth-child(3){animation-delay:1.3s}
+  .dot:nth-child(4){animation-delay:1.95s}
+  @keyframes flow{0%{opacity:0;transform:translateX(0)}12%{opacity:1}88%{opacity:1}100%{opacity:0;transform:translateX(150px)}}
+  .path .labels{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-top:14px}
+  .path .note{font-size:.8rem;color:var(--muted);margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .step .num{font-family:var(--mono);font-size:.82rem;color:var(--accent);margin-bottom:10px}
+  .step p{margin:8px 0 0;color:var(--muted);font-size:.95rem}
+
+  .downloads{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .dl{background:linear-gradient(180deg,rgba(30,58,122,.35),rgba(20,28,46,.9));
+    border:1px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column}
+  .dl h3{font-size:1.2rem}
+  .dl .meta{color:var(--muted);font-size:.9rem;margin:8px 0 18px}
+  .dl .btn{margin-top:auto;justify-content:center}
+  .hash{font-family:var(--mono);font-size:.68rem;color:#7b8aa4;word-break:break-all;margin-top:14px;line-height:1.5}
+  .hash b{color:#9fb6e6;font-weight:600}
+
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;width:38%}
+
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 18px;margin-bottom:10px}
+  details[open]{padding-bottom:14px}
+  summary{cursor:pointer;padding:16px 0;font-weight:600;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"+";display:inline-block;width:20px;color:var(--accent);font-weight:700}
+  details[open] summary::before{content:"–"}
+  details p{color:var(--muted);margin:0;font-size:.95rem}
+
+  .callout{border-left:3px solid var(--good);background:rgba(55,214,122,.07);padding:16px 20px;border-radius:0 10px 10px 0}
+  .callout p{margin:0;color:#c8d6c9;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--muted);font-size:.88rem}
+  footer p{margin:0 0 8px}
+
+  @media (max-width:880px){
+    .hero{grid-template-columns:1fr;gap:34px;padding-top:44px}
+    .steps,.downloads{grid-template-columns:1fr}
+    section{padding:44px 0}
+    .top nav{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .dot{animation:none;opacity:.9}
+    .btn{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3 9h3v6H3zM8 7l4-3v16l-4-3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+    <div class="brand">WiFi2BT</div>
+    <nav>
+      <a href="#how">Как работает</a>
+      <a href="#download">Скачать</a>
+      <a href="#faq">Вопросы</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <div class="kicker">Windows + Android</div>
+      <h1>Телефон вместо Bluetooth-адаптера</h1>
+      <p class="lead">Звук из игры или плеера уходит с компьютера по Wi-Fi на телефон, а телефон отдаёт его в ваши Bluetooth-наушники. Каналы сохраняются: то, что справа в игре, остаётся справа в наушниках.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="downloads/WiFi2BT-PC-win64.zip" download>Скачать для Windows <small>67 МБ</small></a>
+        <a class="btn btn-ghost" href="downloads/WiFi2BT.apk" download>Скачать для Android <small>57 КБ</small></a>
+      </div>
+    </div>
+
+    <div class="path" aria-label="Схема передачи звука">
+      <h3>Путь звука</h3>
+      <svg viewBox="0 0 360 130" role="img" aria-label="Компьютер по Wi-Fi передаёт звук на телефон, телефон на Bluetooth-наушники">
+        <defs>
+          <linearGradient id="wire" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#3c79f0"/><stop offset="1" stop-color="#37d67a"/>
+          </linearGradient>
+        </defs>
+        <line x1="18" y1="66" x2="342" y2="66" stroke="#24304a" stroke-width="2"/>
+        <line x1="18" y1="66" x2="342" y2="66" stroke="url(#wire)" stroke-width="2" stroke-dasharray="6 10" opacity=".55"/>
+        <g class="dot"><circle cx="30" cy="66" r="4" fill="#8fb4ff"/></g>
+        <g class="dot"><circle cx="70" cy="66" r="4" fill="#8fb4ff"/></g>
+        <g class="dot"><circle cx="110" cy="66" r="4" fill="#37d67a"/></g>
+        <g class="dot"><circle cx="150" cy="66" r="4" fill="#37d67a"/></g>
+
+        <g fill="none" stroke="#c3cee4" stroke-width="1.6" stroke-linecap="round">
+          <rect x="14" y="40" width="34" height="24" rx="3"/>
+          <path d="M26 74h10"/>
+        </g>
+        <g fill="none" stroke="#c3cee4" stroke-width="1.6" stroke-linecap="round">
+          <rect x="152" y="36" width="22" height="38" rx="4"/>
+          <path d="M161 66h4"/>
+        </g>
+        <g fill="none" stroke="#37d67a" stroke-width="1.8" stroke-linecap="round">
+          <path d="M282 52a16 16 0 0 1 0 28M292 45a28 28 0 0 1 0 42"/>
+          <path d="M268 46v24a8 8 0 0 0 8 8h2" />
+          <rect x="256" y="38" width="12" height="10" rx="3"/>
+        </g>
+      </svg>
+      <div class="labels"><span>ПК · захват звука</span><span>телефон · Bluetooth</span></div>
+      <p class="note">Обе стороны — два небольших приложения. Никаких аккаунтов и облака: звук идёт напрямую по вашей локальной сети.</p>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section id="how">
+    <h2>Как это включить</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="num">01</div>
+        <h3>Поставьте виртуальный кабель</h3>
+        <p>Один раз установите бесплатный VB-CABLE. Windows увидит новое устройство вывода «CABLE Input» — его и будете выбирать в играх.</p>
+      </div>
+      <div class="step">
+        <div class="num">02</div>
+        <h3>Подключите телефон</h3>
+        <p>Установите APK, подключите наушники к телефону по Bluetooth и нажмите «Найти ПК» — приложение само найдёт компьютер в той же Wi-Fi сети.</p>
+      </div>
+      <div class="step">
+        <div class="num">03</div>
+        <h3>Запустите передачу</h3>
+        <p>На ПК выберите CABLE Input и нажмите «Запустить». В игре выберите это же устройство вывода — звук пойдёт в наушники.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <h2>Скачать</h2>
+    <div class="downloads">
+      <div class="dl">
+        <h3>WiFi2BT для Windows</h3>
+        <div class="meta">Windows 10/11, 64-бит · ZIP 67 МБ · .NET не нужен, adb и APK внутри</div>
+        <p class="muted">Распакуйте архив и запустите <b>WiFi2BT.exe</b>. Внутри уже есть adb и APK: кнопка «Установить» в разделе «Телефон» поставит приложение на телефон по кабелю или по Wi-Fi.</p>
+        <a class="btn btn-primary" href="downloads/WiFi2BT-PC-win64.zip" download>Скачать ZIP</a>
+        <div class="hash"><b>SHA-256:</b><br>8845b9316496e8c279f54c0e533f206bd11d8ba13423eefd854dba41745b07c4</div>
+      </div>
+      <div class="dl">
+        <h3>WiFi2BT для Android</h3>
+        <div class="meta">Android 7.0 и новее · APK 57 КБ · звук, кабель и адаптер ввода внутри</div>
+        <p class="muted">Всё своё: ни библиотек, ни докачек после установки. Ставить вручную не обязательно — в приложении на ПК есть кнопка «Установить»: оно само поставит APK на телефон по кабелю или по Wi-Fi.</p>
+        <a class="btn btn-primary" href="downloads/WiFi2BT.apk" download>Скачать APK</a>
+        <div class="hash"><b>SHA-256:</b><br>2c1e373c5a6723e8183718b3c6ac9ed743dcdbf271e678df36c5d9005dc21cec</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Что важно знать заранее</h2>
+    <div class="callout" style="margin-bottom:22px">
+      <p>Задержка честная: на тестовой машине путь «звук ПК → приём по Wi-Fi» занял 139 мс. Сам Bluetooth добавляет ещё 100–250 мс в зависимости от наушников. Для музыки и видео это незаметно, для шутеров — ощутимо; лучше всего работают наушники с aptX LL или aptX Adaptive.</p>
+    </div>
+    <table>
+      <tr><th>Стерео</th><td>Не смешивается в моно: левый канал идёт в левое ухо, правый — в правое. В приложении на ПК видны два индикатора уровня — по ним легко проверить, что каналы не перепутаны.</td></tr>
+      <tr><th>Сеть</th><td>Компьютер и телефон должны быть в одной сети Wi-Fi. Проводной ПК тоже подходит, если роутер не изолирует клиентов. 5 ГГц предпочтительнее: меньше помех и рывков.</td></tr>
+      <tr><th>Без VB-CABLE</th><td>Приложение умеет захватывать звук обычных колонок целиком. Тогда «отдельного устройства» для игры не будет, но транслировать системный звук можно сразу.</td></tr>
+      <tr><th>Кабель</th><td>Если Wi-Fi нестабилен: на ПК нажмите «Звук по кабелю», на телефоне — «По кабелю (USB)». Нужна включённая «Отладка по USB»: тот же канал, по которому работает установка приложения.</td></tr>      <tr><th>Мышь и клавиатура</th><td>Спаренные с телефоном устройства можно использовать на ПК: режим «Адаптер ввода» передаёт нажатия на компьютер, Windows вставляет их без драйверов. Экран телефона должен оставаться на этом экране. Принтеры, передача файлов и OBEX так не работают — для них нужен настоящий USB-Bluetooth-адаптер.</td></tr>      <tr><th>Приватность</th><td>Звук передаётся напрямую между вашими устройствами по локальной сети, без серверов. Приложение не собирает статистику и не требует аккаунта.</td></tr>
+      <tr><th>Батарея</th><td>Телефон работает как приёмник и передатчик Bluetooth: держите его на зарядке при долгих сессиях. Экран можно выключить — передача продолжится.</td></tr>
+    </table>
+  </section>
+
+  <section id="faq">
+    <h2>Частые вопросы</h2>
+    <details>
+      <summary>Почему не подключить наушники к ПК по Bluetooth напрямую?</summary>
+      <p>Если в компьютере есть рабочий Bluetooth-адаптер, проще подключить наушники к нему. WiFi2BT нужен, когда адаптера нет, он занят, не тянет звук или система не видит наушники — тогда телефон работает мостом.</p>
+    </details>
+    <details>
+      <summary>Насколько велика задержка и можно ли её уменьшить?</summary>
+      <p>В приложении на телефоне есть ползунок буфера: 30–400 мс, по умолчанию 60 мс. Меньше буфер — отзывчивее, но выше риск щелчков при плохом Wi-Fi. Основную задержку вносит сам Bluetooth-кодек наушников, и её приложение изменить не может.</p>
+    </details>
+    <details>
+      <summary>Звук идёт с рывками</summary>
+      <p>Проверьте, что ПК и телефон в одной подсети и что на роутере не включена изоляция клиентов. Поднимите буфер до 120–200 мс, поднесите телефон ближе к роутеру, по возможности перейдите на 5 ГГц.</p>
+    </details>
+    <details>
+      <summary>Компьютер не находится автоматически</summary>
+      <p>Введите IP-адрес ПК вручную — он показан в журнале приложения на компьютере. Разрешите приложению доступ в брандмауэре Windows (кнопка «Открыть порт в брандмауэре» в приложении).</p>
+    </details>
+    <details>
+      <summary>Это безопасно?</summary>
+      <p>Поток идёт по вашему Wi-Fi без шифрования, как и большинство локальных протоколов передачи медиа. Не используйте приложение в открытых общественных сетях: там звук теоретически может перехватить другой клиент сети.</p>
+    </details>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>WiFi2BT 1.0 · лицензия MIT · сборки подписаны, хеши указаны выше.</p>
+    <p>Документация, исходный код и инструкция по сборке — в README рядом с этим файлом.</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WiFi2BT — админка поддержки</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{--bg:#0a0e1a;--card:#141c2e;--line:#24304a;--text:#e9eef9;--muted:#93a0b8;--accent:#3c79f0;--good:#37d67a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",-apple-system,Roboto,Arial,sans-serif;line-height:1.5}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px}
+  header{display:flex;align-items:center;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+  .brand{font-weight:700}
+  .tag{font-size:.72rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+  header button{margin-left:auto}
+  h1{font-size:1.3rem;margin:20px 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  input,textarea,button{font:inherit}
+  input,textarea{width:100%;background:#0f1524;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+  input:focus,textarea:focus{border-color:#3c5f9e}
+  button{border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600;background:var(--accent);color:#fff}
+  button:hover{background:#4d87f7}
+  button.ghost{background:#232c3d;color:var(--text);font-weight:500}
+  button.ghost:hover{background:#2c3648}
+  button:disabled{opacity:.55;cursor:default}
+  .hidden{display:none!important}
+  .err{color:#ff8080;font-size:.9rem;margin-top:10px}
+  .login{max-width:380px;margin:60px auto}
+  .login h1{margin-top:0}
+  .layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
+  .list{max-height:66vh;overflow-y:auto}
+  .item{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer}
+  .item:hover{border-color:#3c5f9e}
+  .item.active{border-color:var(--accent);background:#16203a}
+  .item .top{display:flex;gap:8px;align-items:center;font-size:.86rem}
+  .item .who{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .when{margin-left:auto;color:var(--muted);font-size:.75rem}
+  .item .last{color:var(--muted);font-size:.8rem;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .badge{font-size:.68rem;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .badge.human{border-color:#7a4a1d;color:#ffb454}
+  .badge.answered{border-color:#2b6a4a;color:var(--good)}
+  .thread{display:flex;flex-direction:column;gap:9px;max-height:52vh;overflow-y:auto;margin:12px 0}
+  .msg{max-width:88%;padding:9px 13px;border-radius:11px;font-size:.9rem;white-space:pre-wrap;word-break:break-word}
+  .msg.user{align-self:flex-end;background:#23407c}
+  .msg.admin{align-self:flex-start;background:#183a2a;border:1px solid #2b6a4a}
+  .msg.ai{align-self:flex-start;background:#1b2438}
+  .msg.system{align-self:center;color:var(--muted);font-size:.78rem;border:1px dashed var(--line);background:transparent}
+  .empty{color:var(--muted);font-size:.9rem}
+  @media (max-width:820px){.layout{grid-template-columns:1fr}.list{max-height:34vh}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">WiFi2BT</div>
+    <span class="tag">админка</span>
+    <button id="logout" class="ghost hidden">Выйти</button>
+  </header>
+
+  <div id="loginView" class="login card">
+    <h1>Вход</h1>
+    <p class="empty" style="margin-top:0">Пароль проверяется на сервере, в коде страницы его нет.</p>
+    <input id="password" type="password" placeholder="Пароль" autocomplete="current-password">
+    <div style="height:10px"></div>
+    <button id="loginBtn" style="width:100%">Войти</button>
+    <div id="loginError" class="err hidden"></div>
+  </div>
+
+  <div id="adminView" class="hidden">
+    <h1>Обращения</h1>
+    <div class="layout">
+      <div class="card">
+        <div id="tickets" class="list"></div>
+        <div id="listEmpty" class="empty">Пока обращений нет.</div>
+      </div>
+      <div class="card">
+        <div id="threadTitle" class="empty">Выберите обращение</div>
+        <div id="thread" class="thread"></div>
+        <textarea id="reply" placeholder="Ответ пользователю…" maxlength="4000" class="hidden"></textarea>
+        <div style="margin-top:10px" class="hidden" id="replyRow">
+          <button id="sendReply">Отправить ответ</button>
+        </div>
+        <div id="adminError" class="err hidden"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* Адрес сервера поддержки. Пусто = тот же домен (локальный запуск). */
+  window.WIFI2BT_API = "";
+</script>
+<script>
+(function () {
+  var API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+    ? '' : (window.WIFI2BT_API || '');
+
+  var token = sessionStorage.getItem('wifi2bt.admin') || '';
+  var currentId = null;
+  var ticketsCache = [];
+
+  var loginView = document.getElementById('loginView');
+  var adminView = document.getElementById('adminView');
+  var logoutBtn = document.getElementById('logout');
+  var ticketsBox = document.getElementById('tickets');
+  var listEmpty = document.getElementById('listEmpty');
+  var threadBox = document.getElementById('thread');
+  var threadTitle = document.getElementById('threadTitle');
+  var replyBox = document.getElementById('reply');
+  var replyRow = document.getElementById('replyRow');
+  var errorBox = document.getElementById('adminError');
+  var loginError = document.getElementById('loginError');
+
+  function show(el, text) { el.textContent = text || ''; el.classList.toggle('hidden', !text); }
+
+  function api(path, options) {
+    options = options || {};
+    options.headers = Object.assign({}, options.headers || {}, token ? { authorization: 'Bearer ' + token } : {});
+    return fetch(API + path, options).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (r.status === 401 && token) { logout(); }
+        if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
+        return data;
+      });
+    });
+  }
+
+  function logout() {
+    token = '';
+    sessionStorage.removeItem('wifi2bt.admin');
+    adminView.classList.add('hidden');
+    loginView.classList.remove('hidden');
+    logoutBtn.classList.add('hidden');
+    currentId = null;
+  }
+
+  function fmt(iso) {
+    try { return new Date(iso).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+    catch (e) { return ''; }
+  }
+
+  function renderTickets() {
+    ticketsBox.innerHTML = '';
+    listEmpty.classList.toggle('hidden', ticketsCache.length > 0);
+
+    ticketsCache.forEach(function (t) {
+      var item = document.createElement('div');
+      item.className = 'item' + (t.id === currentId ? ' active' : '');
+      item.addEventListener('click', function () { open(t.id); });
+
+      var top = document.createElement('div');
+      top.className = 'top';
+
+      var who = document.createElement('div');
+      who.className = 'who';
+      who.textContent = t.name || ('обращение ' + t.id.slice(0, 4));
+
+      var badge = document.createElement('span');
+      badge.className = 'badge' + (t.escalated ? ' human' : t.status === 'answered' ? ' answered' : '');
+      badge.textContent = t.escalated ? 'человек' : t.status === 'answered' ? 'отвечено' : 'бот';
+
+      var when = document.createElement('div');
+      when.className = 'when';
+      when.textContent = fmt(t.createdAt);
+
+      var last = document.createElement('div');
+      last.className = 'last';
+      last.textContent = t.last;
+
+      top.appendChild(who); top.appendChild(badge); top.appendChild(when);
+      item.appendChild(top); item.appendChild(last);
+      ticketsBox.appendChild(item);
+    });
+  }
+
+  function bubble(role, text) {
+    var el = document.createElement('div');
+    el.className = 'msg ' + (role === 'user' ? 'user' : role === 'admin' ? 'admin' : role === 'system' ? 'system' : 'ai');
+    el.textContent = text;
+    threadBox.appendChild(el);
+    threadBox.scrollTop = threadBox.scrollHeight;
+  }
+
+  function open(id) {
+    currentId = id;
+    renderTickets();
+    api('/api/admin/ticket?id=' + encodeURIComponent(id)).then(function (t) {
+      threadTitle.textContent = (t.name || 'обращение ' + t.id) + ' · ' + fmt(t.createdAt);
+      threadBox.innerHTML = '';
+      t.messages.forEach(function (m) { bubble(m.role, m.text); });
+      replyBox.classList.remove('hidden');
+      replyRow.classList.remove('hidden');
+      threadBox.scrollTop = threadBox.scrollHeight;
+    }).catch(function (e) { show(errorBox, e.message); });
+  }
+
+  function loadTickets() {
+    return api('/api/admin/tickets').then(function (data) {
+      ticketsCache = data.tickets || [];
+      renderTickets();
+    }).catch(function (e) { show(errorBox, e.message); });
+  }
+
+  function start() {
+    loginView.classList.add('hidden');
+    adminView.classList.remove('hidden');
+    logoutBtn.classList.remove('hidden');
+    loadTickets();
+  }
+
+  document.getElementById('loginBtn').addEventListener('click', function () {
+    var password = document.getElementById('password').value;
+    if (!password) { show(loginError, 'Введите пароль'); return; }
+
+    var btn = this;
+    btn.disabled = true;
+    show(loginError, '');
+
+    api('/api/admin/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ password: password })
+    }).then(function (data) {
+      token = data.token;
+      sessionStorage.setItem('wifi2bt.admin', token);
+      document.getElementById('password').value = '';
+      start();
+      setInterval(function () {
+        loadTickets();
+        if (currentId) open(currentId);
+      }, 5000);
+    }).catch(function (e) {
+      show(loginError, e.message === 'wrong password' ? 'Неверный пароль' : e.message);
+    }).finally(function () { btn.disabled = false; });
+  });
+
+  document.getElementById('password').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') document.getElementById('loginBtn').click();
+  });
+
+  document.getElementById('sendReply').addEventListener('click', function () {
+    if (!currentId) return;
+    var text = replyBox.value.trim();
+    if (!text) return;
+
+    var btn = this;
+    btn.disabled = true;
+    api('/api/admin/reply', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: currentId, text: text })
+    }).then(function () {
+      replyBox.value = '';
+      open(currentId);
+      loadTickets();
+    }).catch(function (e) { show(errorBox, e.message); })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  logoutBtn.addEventListener('click', function () {
+    if (token) api('/api/admin/logout', { method: 'POST' }).catch(function () { });
+    logout();
+  });
+
+  if (token) start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Инструкция — WiFi2BT</title>
+<meta name="description" content="Как установить WiFi2BT, соединить телефон с компьютером, включить звук, микрофон, камеру и адаптер ввода.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0a0e1a">
+<style>
+  :root{
+    --bg:#0a0e1a;
+    --bg-soft:#101728;
+    --card:#141c2e;
+    --line:#24304a;
+    --text:#e9eef9;
+    --muted:#93a0b8;
+    --accent:#3c79f0;
+    --accent-soft:#1e3a7a;
+    --good:#37d67a;
+    --warn:#ffb454;
+    --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 600px at 78% -10%, #16305f 0%, transparent 62%),
+      radial-gradient(900px 500px at 5% 8%, #0f2340 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+    font-size:17px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:0 22px}
+  header.top{display:flex;align-items:center;gap:12px;padding:20px 0;border-bottom:1px solid var(--line)}
+  .logo{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(135deg,#3c79f0,#2054c8);box-shadow:0 6px 18px rgba(60,121,240,.35)}
+  .logo svg{width:22px;height:22px;fill:#fff}
+  .brand{font-weight:750;letter-spacing:.01em}
+  .top nav{margin-left:auto;display:flex;gap:20px;font-size:.92rem}
+  .top nav a{color:var(--muted);text-decoration:none}
+  .top nav a:hover{color:var(--text)}
+  h1{font-size:clamp(1.9rem,4vw,2.7rem);line-height:1.15;margin:44px 0 8px;letter-spacing:-.02em}
+  .lead{color:var(--muted);margin:0 0 8px}
+  h2{font-size:1.35rem;margin:40px 0 12px;letter-spacing:-.01em}
+  h3{font-size:1.05rem;margin:22px 0 8px}
+  p{margin:0 0 12px}
+  a{color:#8fb4ff}
+  ol,ul{margin:0 0 14px 22px;padding:0}
+  li{margin:6px 0}
+  code{font-family:var(--mono);font-size:.9em;background:#1b2438;border:1px solid var(--line);
+    border-radius:5px;padding:1px 6px;color:#dbe6ff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0}
+  .note{border-left:3px solid var(--accent)}
+  .warn{border-left:3px solid var(--warn)}
+  .good{border-left:3px solid var(--good)}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.95rem}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:#182136;font-weight:600}
+  .muted{color:var(--muted)}
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0}
+  summary{cursor:pointer;font-weight:600}
+  details p{margin:10px 0 0;color:var(--muted)}
+  footer{border-top:1px solid var(--line);margin-top:52px;padding:26px 0 60px;color:var(--muted);font-size:.92rem}
+  .btn{display:inline-block;margin:6px 8px 0 0;padding:11px 18px;border-radius:9px;text-decoration:none;
+    font-weight:650;font-size:.95rem;background:var(--accent);color:#fff}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3 9h3v6H3zM8 7l4-3v16l-4-3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+    <div class="brand">WiFi2BT</div>
+    <nav>
+      <a href="index.html#how">Как работает</a>
+      <a href="index.html#download">Скачать</a>
+      <a href="guide.html">Инструкция</a>
+      <a href="support.html">Поддержка</a>
+    </nav>
+  </header>
+
+  <h1>Инструкция</h1>
+  <p class="lead">От установки до звука, микрофона и камеры. Всё, что нужно, — два приложения из этой же папки загрузок.</p>
+
+  <div class="card note">
+    <b>Коротко:</b> поставить программу на ПК, поставить приложение на телефон, ввести код сопряжения
+    с экрана ПК. Дальше включаются нужные каналы: звук, микрофон, камера, мышь и клавиатура.
+  </div>
+
+  <h2>1. Что понадобится</h2>
+  <ul>
+    <li>Компьютер с Windows 10 или 11.</li>
+    <li>Телефон с Android 8 и новее.</li>
+    <li>Оба устройства в одной Wi-Fi сети. Гостевая сеть не подойдёт: в ней устройства изолированы.</li>
+    <li>Bluetooth-наушники, если хотите слушать звук ПК на них. Можно и без них — телефон сыграет в свой динамик.</li>
+  </ul>
+
+  <h2>2. Установка на компьютер</h2>
+  <ol>
+    <li>Скачайте установщик кнопкой ниже и запустите его.</li>
+    <li>Windows может предупредить, что издатель не проверен: «Подробнее» → «Выполнить в любом случае».
+        Подпись у программы самодельная, это нормально.</li>
+    <li>Галочку «Скачать виртуальный кабель VB-CABLE» оставьте включённой, если кабеля ещё нет.
+        Он нужен, чтобы звук можно было отдавать отдельно от всего остального.</li>
+    <li>После установки драйвера кабеля перезагрузите компьютер — иначе Windows его не увидит.</li>
+  </ol>
+  <p>
+    <a class="btn" href="https://github.com/GFFRGOOGLE/WiFi2BT/releases/latest/download/WiFi2BT-Setup.exe" download>Скачать для Windows</a>
+    <a class="btn ghost" href="downloads/WiFi2BT.apk" download>Скачать для Android</a>
+  </p>
+  <p class="muted">Программа ставится в папку пользователя <code>%APPDATA%\WiFi2BT</code>, ярлык появляется
+    в «Пуске», удаление — через «Приложения и возможности».</p>
+
+  <h2>3. Установка на телефон</h2>
+  <ol>
+    <li>Скачайте APK или перекиньте его на телефон (кабель, облако, «Избранное» в мессенджере) и откройте.</li>
+    <li>Android попросит разрешить установку из этого источника — разрешите.</li>
+    <li>При первом запуске приложение попросит уведомления, а микрофон, камеру и Bluetooth — только когда
+        вы включите соответствующий режим.</li>
+  </ol>
+
+  <h2>4. Соединение</h2>
+  <ol>
+    <li>Запустите WiFi2BT на компьютере. В окне будет строка <b>«Код сопряжения: 123456»</b>.</li>
+    <li>На телефоне нажмите «Найти ПК» — адрес подставится сам.</li>
+    <li>Если ПК не нашёлся, впишите его IP вручную. На компьютере: <code>Win+R</code> → <code>cmd</code> →
+        <code>ipconfig</code>, строка «IPv4-адрес».</li>
+    <li>Введите код сопряжения и нажмите «Подключиться».</li>
+  </ol>
+  <div class="card warn">
+    Код сопряжения проверяется на каждом канале: без него телефон не получит ни звук, ни камеру,
+    ни управление. Код меняется при каждом запуске программы на ПК.
+  </div>
+  <p class="muted">Если соединения нет — нажмите на ПК «Открыть порт в брандмауэре» и подтвердите запрос
+    администратора. Порты: 47831 звук, 47832 мышь и клавиатура, 47833 микрофон, 47834 камера.</p>
+
+  <h2>5. Звук с компьютера</h2>
+  <ol>
+    <li>Подключите наушники к телефону по Bluetooth.</li>
+    <li>На ПК выберите «Источник звука». Если хотите слышать весь звук системы — оставьте колонки.
+        Если нужен отдельный канал для игры — выберите <code>CABLE Input</code> и в самой игре укажите
+        устройство вывода <code>CABLE Input</code>.</li>
+    <li>Нажмите «Запустить». В журнале появится «Подключился телефон», в карточке уровней побегут полоски.</li>
+  </ol>
+  <div class="card note">
+    Задержка: Wi-Fi добавляет 20–60 мс, Bluetooth-наушники — ещё 100–250 мс. Меньше всего задерживают
+    наушники с aptX LL / aptX Adaptive. Буфер на телефоне (ползунок 30–400 мс) помогает при плохой сети.
+  </div>
+
+  <h2>6. Микрофон телефона на компьютере</h2>
+  <ol>
+    <li>На телефоне включите галочку <b>«Микрофон телефона на ПК»</b> и подключитесь заново — Android
+        спросит доступ к микрофону.</li>
+    <li>На ПК в карточке «Микрофон телефона как вход» выберите устройство, куда писать речь.
+        Для программ — <code>CABLE Input</code>.</li>
+    <li>Нажмите «Включить приём». Говорите: в строке состояния должна бежать шкала уровня речи.</li>
+    <li>В программе, которой нужен микрофон (Zoom, Discord, браузер), выберите вход <code>CABLE Output</code> —
+        это обратная сторона того же кабеля.</li>
+  </ol>
+  <div class="card warn">
+    Источник звука и приём микрофона должны смотреть в <b>разные</b> устройства. Если оба идут в
+    <code>CABLE Input</code>, телефон услышит сам себя и получится эхо.
+  </div>
+  <p>Чистка звука уже включена: срез низких частот, шумовой затвор, выравнивание громкости, а на самом
+    телефоне работает системное эхоподавление.</p>
+
+  <h2>7. Камера телефона</h2>
+  <ol>
+    <li>На телефоне откройте «Камера телефона на ПК» и нажмите «Начать передачу».</li>
+    <li>На компьютере в карточке «Камера телефона» нажмите «Показать камеру».</li>
+    <li>В окне появится картинка 1280×720 и счётчик кадров — это же подтверждение, что камера работает.</li>
+  </ol>
+  <p>Кадры идут по Wi-Fi и не копятся: если сеть просела, лишние кадры отбрасываются, поэтому картинка
+    не начинает отставать. Слабый Wi-Fi виден по рывкам — помогает 5 ГГц и близость к роутеру.</p>
+
+  <h2>8. Мышь и клавиатура с телефона</h2>
+  <ol>
+    <li>На ПК нажмите «Включить адаптер».</li>
+    <li>На телефоне откройте «Адаптер ввода», введите код сопряжения и подключитесь. Компьютер один раз
+        спросит разрешение на управление — подтвердите своё устройство.</li>
+    <li>Экран телефона должен оставаться на этом экране: Android отдаёт события только активному приложению.</li>
+  </ol>
+  <p>На экране «Адаптер ввода» работают тачпад, кнопки мыши, клавиатура и геймпад, подключённый к телефону
+    по Bluetooth: левый стик — мышь, правый — колесо, крестовина — стрелки, курки — кнопки мыши.</p>
+
+  <h2>9. Bluetooth-устройства</h2>
+  <p>Экран «Bluetooth-устройства» показывает, что уже сопряжено с телефоном: наушники, микрофон, мышь,
+    клавиатура, геймпад, телефон, компьютер. Новое устройство добавляется системным окном Android —
+    молча спаривать устройства Android приложению не разрешает. Там же можно включить Bluetooth,
+    если он выключен.</p>
+
+  <h2>10. Если что-то не работает</h2>
+  <table>
+    <tr><th>Симптом</th><th>Что проверить</th></tr>
+    <tr><td>Телефон не находит ПК</td>
+        <td>Одна ли сеть Wi-Fi, не гостевая ли она. Попробуйте ввести IP вручную. На ПК откройте порт
+            в брандмауэре.</td></tr>
+    <tr><td>«ПК отклонил доступ»</td>
+        <td>Код сопряжения не совпадает. Посмотрите код в окне программы на ПК: он меняется при каждом
+            запуске.</td></tr>
+    <tr><td>Нет звука на телефоне</td>
+        <td>В журнале ПК должно быть «Подключился телефон». Проверьте, что игра выводит звук на то
+            устройство, которое захватывает программа.</td></tr>
+    <tr><td>Эхо</td>
+        <td>Разведите источник звука и приём микрофона по разным устройствам.</td></tr>
+    <tr><td>Звук с рывками</td>
+        <td>Поднимите буфер на телефоне до 120–200 мс, перейдите на 5 ГГц, подойдите к роутеру.</td></tr>
+    <tr><td>Микрофон тихий</td>
+        <td>Говорите в микрофон телефона, а не в наушники. Уровень виден по шкале в карточке микрофона.</td></tr>
+    <tr><td>Камера не показывает</td>
+        <td>На телефоне нажата «Начать передачу»? На ПК включён «Показать камеру»? Разрешение на камеру
+            выдано приложению?</td></tr>
+    <tr><td>Мышь не двигается</td>
+        <td>Экран «Адаптер ввода» открыт на телефоне, разрешение на управление подтверждено на ПК.</td></tr>
+  </table>
+
+  <h2>11. Вопросы, которые задают чаще всего</h2>
+  <details>
+    <summary>Можно ли использовать камеру телефона как веб-камеру в Zoom или Discord?</summary>
+    <p>Сейчас картинка показывается в окне WiFi2BT. Чтобы другие программы увидели её как камеру,
+      Windows нужен драйвер виртуальной камеры — его установка пока не входит в программу.</p>
+  </details>
+  <details>
+    <summary>Нужен ли виртуальный кабель и можно ли без него?</summary>
+    <p>Без кабеля программа захватывает звук обычных колонок — этого достаточно, чтобы слушать звук ПК
+      в наушниках телефона. Кабель нужен, когда требуется отдельная «звуковая дорожка» для игр или
+      когда микрофон телефона должен стать входом для других программ.</p>
+  </details>
+  <details>
+    <summary>Работает ли по кабелю USB, без Wi-Fi?</summary>
+    <p>Да. Подключите телефон кабелем, включите на нём «Отладку по USB» и в приложении нажмите
+      «По кабелю (USB)». Windows поставит драйвер автоматически, канал идёт через <code>127.0.0.1</code>.</p>
+  </details>
+  <details>
+    <summary>Что с приватностью?</summary>
+    <p>Данные идут только по вашей локальной сети, без внешних серверов и аккаунтов. Статистика не
+      собирается. В открытых общественных сетях поток шифрованием не защищён — лучше ими не пользоваться.</p>
+  </details>
+
+  <p class="muted" style="margin-top:26px">Остались вопросы — напишите в <a href="support.html">поддержку</a>.</p>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>WiFi2BT 1.0 · лицензия MIT · установщик и APK подписаны, хеши указаны на <a href="index.html">главной</a>.</p>
+  </div>
+</footer>
+
+</body>
+</html>
